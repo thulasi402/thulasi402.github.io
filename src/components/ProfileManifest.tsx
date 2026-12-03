@@ -85,13 +85,13 @@ export default function ProfileManifest() {
                 {line.item ? (
                   <>
                     <span className="text-fg-subtle">- </span>
-                    <span className="text-cyan-600 dark:text-cyan-200">{line.item}</span>
+                    <span className="text-cyan-700 dark:text-cyan-200">{line.item}</span>
                   </>
                 ) : (
                   <>
                     <span className="text-blue-600 dark:text-blue-300">{line.name}</span>
                     <span className="text-fg-subtle">:</span>
-                    {line.value ? <span className="text-slate-700 dark:text-slate-100"> {line.value}</span> : null}
+                    {line.value ? <span className="text-slate-900 dark:text-slate-100"> {line.value}</span> : null}
                   </>
                 )}
               </span>
