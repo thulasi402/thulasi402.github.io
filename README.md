@@ -1,219 +1,120 @@
-# Thulasi Reddy - Professional Portfolio
+# thulasireddy.com
 
-A premium, enterprise-grade portfolio website for Thulasi Reddy - DevOps Lead & Cloud Infrastructure Engineer.
+Portfolio site of Thulasi Reddy, DevOps Lead and cloud infrastructure engineer.
 
-**Live Site:** [https://thulasireddy.com](https://thulasireddy.com)
+Live site: <https://thulasireddy.com>
 
-## 🚀 Overview
+The site is a static export: every page is plain HTML, CSS, and JavaScript, built by Next.js and
+served by GitHub Pages. There is no server-side code.
 
-This is a modern, professional portfolio website built with Next.js, showcasing:
+## Stack
 
-- 10+ years of IT experience
-- 7+ years of DevOps engineering expertise
-- Cloud infrastructure projects (Azure, AWS, GCP)
-- Kubernetes & platform engineering
-- Independent product development
-- Professional certifications
+| Part       | Choice                                                    |
+| ---------- | --------------------------------------------------------- |
+| Framework  | Next.js 16 (App Router, `output: "export"`)               |
+| Language   | TypeScript, React 19                                      |
+| Styling    | Tailwind CSS 4                                            |
+| Icons      | Lucide                                                    |
+| Diagrams   | Mermaid, loaded in the browser only when a diagram is near |
+| Hosting    | GitHub Pages, deployed by GitHub Actions                  |
 
-## 🛠️ Technology Stack
+## Working on it
 
-- **Framework:** Next.js 16.5 (App Router)
-- **Language:** TypeScript
-- **Styling:** Tailwind CSS 4.3
-- **Icons:** Lucide React
-- **Animations:** Framer Motion
-- **Deployment:** GitHub Pages
-- **CI/CD:** GitHub Actions
-
-## 📁 Project Structure
-
-```
-thulasireddy-portfolio/
-├── src/
-│   ├── app/                    # Next.js app pages
-│   │   ├── page.tsx           # Homepage
-│   │   ├── about/             # About page
-│   │   ├── experience/        # Experience page
-│   │   ├── expertise/         # Technical expertise
-│   │   ├── projects/          # Engineering projects
-│   │   ├── architecture/      # Architecture diagrams
-│   │   ├── products/          # Independent products
-│   │   ├── certifications/    # Certifications
-│   │   └── contact/           # Contact page
-│   ├── components/            # Reusable components
-│   │   ├── Navbar.tsx
-│   │   ├── Footer.tsx
-│   │   ├── Hero.tsx
-│   │   ├── PageLayout.tsx
-│   │   ├── SectionHeader.tsx
-│   │   ├── SkillCard.tsx
-│   │   ├── ProjectCard.tsx
-│   │   └── ProductCard.tsx
-│   └── data/                  # Content data files
-│       ├── profile.ts
-│       ├── experience.ts
-│       ├── skills.ts
-│       ├── projects.ts
-│       └── products.ts
-├── public/                    # Static assets
-│   ├── CNAME                 # Custom domain configuration
-│   ├── .nojekyll             # GitHub Pages configuration
-│   └── robots.txt            # SEO configuration
-└── .github/
-    └── workflows/
-        └── deploy.yml         # GitHub Actions workflow
-```
-
-## 🎨 Design Features
-
-### Premium Dark Theme
-- Deep navy & charcoal backgrounds
-- Electric blue & cyan accents
-- Glass morphism effects
-- Smooth animations & transitions
-- Fully responsive design
-
-### Key Sections
-1. **Hero** - Professional introduction with career highlights
-2. **About** - DevOps journey and expertise overview
-3. **Experience** - Detailed work responsibilities
-4. **Expertise** - Categorized technical skills
-5. **Projects** - 5 detailed case studies with architecture
-6. **Architecture** - System design diagrams (Mermaid)
-7. **Products** - 4 independent products in development
-8. **Certifications** - Professional credentials
-9. **Contact** - Professional contact information
-
-## 🚀 Getting Started
-
-### Prerequisites
-- Node.js 20+ 
-- npm
-
-### Installation
-
-1. Clone the repository:
-```bash
-git clone https://github.com/thulasi402/thulasireddy-portfolio.git
-cd thulasireddy-portfolio
-```
-
-2. Install dependencies:
-```bash
-npm install
-```
-
-3. Run development server:
-```bash
-npm run dev
-```
-
-4. Open [http://localhost:3000](http://localhost:3000)
-
-### Build for Production
+Node.js 22.12 or newer is required (Mermaid needs it).
 
 ```bash
-npm run build
+npm ci            # install exactly what package-lock.json pins
+npm run dev       # http://localhost:3000
+npm run lint      # ESLint
+npx tsc --noEmit  # type check (run `npx next typegen` first after adding a route)
+npm run build     # production build; the static site is written to out/
 ```
 
-The static site will be generated in the `out/` directory.
+This project uses a newer Next.js than most examples online describe. Before changing framework
+code, read the matching guide in `node_modules/next/dist/docs/` (see `AGENTS.md`).
 
-## 📝 Content Customization
+## Where things live
 
-### Update Personal Information
-
-Edit the data files in `src/data/`:
-
-**`profile.ts`** - Update:
-- Email address
-- LinkedIn URL
-- Professional information
-
-**`experience.ts`** - Update:
-- Company name
-- Employment dates
-- Specific achievements
-
-**`skills.ts`** - Update:
-- Certification completion dates
-- Add/remove certifications
-
-**`projects.ts`** - Update:
-- Project details
-- Outcomes and metrics
-
-**`products.ts`** - Update:
-- Product development status
-- Demo URLs
-- GitHub repository URLs
-
-## 🌐 Deployment
-
-See [DEPLOYMENT.md](DEPLOYMENT.md) for complete deployment instructions.
-
-### Quick Deploy
-
-1. Enable GitHub Pages (Settings → Pages → Source: GitHub Actions)
-2. Configure DNS records for thulasireddy.com
-3. Push to main branch:
-```bash
-git push origin main
+```
+src/
+  app/                  One folder per page. page.tsx is the page, layout.tsx the shared shell.
+    projects/[slug]/    Case study pages, one per entry in src/data/projects.ts
+    products/[slug]/    Product pages, one per entry in src/data/products.ts
+    globals.css         Design tokens (colours, fonts) and the few hand-written styles
+    icon.svg, favicon.ico, apple-icon.png, sitemap.ts
+  components/           Page sections and cards
+    ui/                 Small building blocks: Button, Tag, Icon, Container, SectionHeading
+  data/                 All site content (see the next section)
+  lib/                  Helpers: page metadata, Mermaid theme, resume lookup, shared styles
+public/
+  CNAME                 Custom domain for GitHub Pages
+  robots.txt, og-image.png, .nojekyll
+.github/workflows/deploy.yml   Build and deploy on every push to main
 ```
 
-The site will automatically deploy via GitHub Actions.
+## Editing content
 
-## 📋 Remaining Configuration Items
+Content is data, not markup. Change the file, and every page that shows it updates.
 
-### High Priority
-1. **Personal Information:**
-   - [ ] Add email address in `src/data/profile.ts`
-   - [ ] Add LinkedIn URL in `src/data/profile.ts`
+| To change                                   | Edit                         |
+| ------------------------------------------- | ---------------------------- |
+| Name, titles, intro, email, LinkedIn, GitHub | `src/data/profile.ts`        |
+| Role, company, period, responsibilities     | `src/data/experience.ts`     |
+| Skill categories                            | `src/data/skills.ts`         |
+| Case studies                                | `src/data/projects.ts`       |
+| Products, feature status, screenshots       | `src/data/products.ts`       |
+| Architecture diagrams and their write-ups   | `src/data/architecture.ts`   |
+| Certifications                              | `src/data/certifications.ts` |
+| Featured GitHub repositories                | `src/data/repositories.ts`   |
+| Site title, description, navigation         | `src/data/site.ts`           |
 
-2. **Experience Details:**
-   - [ ] Update company name in `src/data/experience.ts`
-   - [ ] Add employment dates in `src/data/experience.ts`
+### Details still to fill in
 
-3. **Certifications:**
-   - [ ] Add AZ-104 completion year in `src/data/skills.ts`
-   - [ ] Add credential URL for AZ-104
+Nothing on the site is invented to cover a gap. Where a detail is missing, the page shows a clear
+placeholder until you supply it.
 
-4. **Resume:**
-   - [ ] Add resume PDF to `public/resume.pdf`
+| Detail                 | How to add it                                                                   | Until then                              |
+| ---------------------- | ------------------------------------------------------------------------------- | --------------------------------------- |
+| Email address          | `email` in `src/data/profile.ts`                                                | "Coming soon" on the contact page       |
+| LinkedIn profile       | `linkedIn` in `src/data/profile.ts`                                             | "Coming soon" on the contact page       |
+| Resume                 | Save the PDF as `public/resume.pdf`                                             | Download buttons are disabled           |
+| AZ-104 credential link | `credentialUrl` in `src/data/certifications.ts`                                 | No verification link shown              |
+| AZ-400                 | Set `visible: true` in `src/data/certifications.ts`, only if it is under way    | Not shown                               |
+| Featured repositories  | Add entries to `repositories` in `src/data/repositories.ts`                     | An empty state linking to GitHub        |
+| Product stacks         | `stack` for each product in `src/data/products.ts`                              | "To be published" note                  |
+| Product screenshots    | Images under `public/products/<slug>/`, listed in `screenshots`                 | Placeholder frames                      |
+| Product demo and source | `demoUrl` and `repoUrl` in `src/data/products.ts`                              | "Not public yet" notes                  |
+| Earlier roles          | `previousRoles` in `src/data/experience.ts`                                     | A one-line "earlier career" entry       |
 
-### Optional Enhancements
-1. **Products:**
-   - [ ] Add demo URLs when products are ready
-   - [ ] Add GitHub repository URLs (if public)
+### Product feature status
 
-2. **Analytics:**
-   - [ ] Add Google Analytics (if desired)
+Every feature in `src/data/products.ts` has a status: `implemented`, `in-development`, or
+`planned`. They all start as `in-development`. Mark a feature `implemented` only once it works, so
+the product pages always say truthfully what exists.
 
-3. **SEO:**
-   - [ ] Add Open Graph images to `public/`
-   - [ ] Generate and add sitemap.xml
+### Diagrams
 
-## 🎯 Key Features Implemented
+Each diagram in `src/data/architecture.ts` is a Mermaid flowchart with a write-up (components, data
+flow, relationships).
 
-✅ Premium dark enterprise design  
-✅ Fully responsive mobile layout  
-✅ SEO optimized with metadata  
-✅ Static export for GitHub Pages  
-✅ Automated CI/CD deployment  
-✅ Performance optimized  
-✅ Accessible navigation  
-✅ Professional content structure  
-✅ Reusable component architecture  
-✅ Type-safe TypeScript codebase  
-✅ 9 comprehensive pages  
-✅ 5 detailed project case studies  
-✅ 4 independent products showcase  
-✅ Interactive architecture diagrams  
-✅ Professional contact section  
+- `definition` is the flowchart body without the `flowchart LR` header. The site adds the header so
+  it can lay the same diagram out two ways: in its own `direction` when the frame is at least 960px
+  wide, and top to bottom when it is narrower (phones, tablets).
+- `narrow` holds extra lines used only in the top-to-bottom layout, usually invisible links
+  (`a ~~~ b`) that stack nodes so the diagram fits a phone without sideways scrolling.
+- `size` is the measured width and height of each layout. The page uses it to reserve space before
+  the diagram renders. It is optional; a missing or stale value only causes a small layout shift.
+- Node styles: add `:::accent`, `:::data`, or `:::actor` to a node. The theme is in
+  `src/lib/mermaid-config.ts`.
 
-## 📄 License
+## Deployment
 
-© 2026 Thulasi Reddy. All rights reserved.
+Pushing to `main` builds the site and publishes it to GitHub Pages. See [DEPLOYMENT.md](DEPLOYMENT.md)
+for the one-time GitHub and DNS setup and a launch checklist.
 
----
+## A note for Windows
 
-**Built with Next.js, TypeScript, and Tailwind CSS**
+`npm run build` on Windows writes some internal prefetch files under the wrong names (a path
+separator issue in the Next.js exporter). The site still works, but link prefetching returns 404s
+if you serve a Windows-built `out/` folder. The deployed site is not affected, because GitHub
+Actions builds it on Linux. Do not upload a locally built `out/` folder by hand.

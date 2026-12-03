@@ -1,165 +1,190 @@
-"use client";
-
-import PageLayout from "@/components/PageLayout";
-import SectionHeader from "@/components/SectionHeader";
+import type { ReactNode } from "react";
+import { ExternalLink, FileText, Mail, MapPin } from "lucide-react";
+import CopyButton from "@/components/CopyButton";
+import LogoMark from "@/components/Logo";
+import PageHeader from "@/components/PageHeader";
+import ResumeButton from "@/components/ResumeButton";
+import Section from "@/components/Section";
+import { Badge } from "@/components/StatusBadge";
+import { GitHubIcon, LinkedInIcon } from "@/components/ui/BrandIcons";
+import ButtonLink from "@/components/ui/Button";
 import { profile } from "@/data/profile";
-import { Mail, Github, Linkedin, MapPin, Download, Copy, Check } from "lucide-react";
-import { useState } from "react";
+import { cn } from "@/lib/cn";
+import { pageMetadata } from "@/lib/metadata";
+import { getResumeHref } from "@/lib/resume";
+import { card } from "@/lib/styles";
+
+export const metadata = pageMetadata({
+  title: "Contact",
+  description:
+    "Contact Thulasi Reddy, DevOps Lead based in Hyderabad, India, about cloud infrastructure, Kubernetes, and platform engineering.",
+  path: "/contact/",
+});
+
+interface ChannelProps {
+  icon: ReactNode;
+  label: string;
+  children: ReactNode;
+  action?: ReactNode;
+  pending?: boolean;
+}
+
+function Channel({ icon, label, children, action, pending }: ChannelProps) {
+  return (
+    <li
+      className={cn(
+        "flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6",
+        pending ? "rounded-2xl border border-dashed border-line-strong" : card,
+      )}
+    >
+      <div className="flex min-w-0 items-center gap-4">
+        <span
+          className={cn(
+            "grid size-12 shrink-0 place-items-center rounded-xl border",
+            pending
+              ? "border-line bg-white/[0.02] text-fg-subtle"
+              : "border-blue-400/25 bg-blue-500/10 text-blue-300 shadow-[inset_0_1px_0_0_rgb(255_255_255/0.08)]",
+          )}
+        >
+          {icon}
+        </span>
+        <div className="min-w-0">
+          <h3 className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-fg-subtle">{label}</h3>
+          <div className={cn("mt-1.5 text-[15px] break-words", pending ? "text-fg-subtle" : "font-medium text-fg")}>
+            {children}
+          </div>
+        </div>
+      </div>
+      {action ? <div className="flex shrink-0 flex-wrap gap-2">{action}</div> : null}
+    </li>
+  );
+}
 
 export default function ContactPage() {
-  const [copied, setCopied] = useState(false);
-
-  const handleCopyEmail = () => {
-    if (profile.email) {
-      navigator.clipboard.writeText(profile.email);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    }
-  };
+  const hasResume = getResumeHref() !== null;
 
   return (
-    <PageLayout>
-      <section className="py-20 bg-slate-900 min-h-screen">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <SectionHeader
-            subtitle="Get In Touch"
-            title="Contact Me"
-            description="Let's discuss cloud infrastructure, DevOps engineering, or potential collaborations."
-            centered
-          />
+    <>
+      <PageHeader
+        eyebrow="Contact"
+        title="Get in touch"
+        description="The best ways to reach me about DevOps, cloud infrastructure, Kubernetes, and platform engineering."
+      />
 
-          <div className="mb-12 text-center">
-            <h2 className="text-4xl font-bold bg-gradient-to-r from-blue-400 to-cyan-400 bg-clip-text text-transparent mb-3">
-              {profile.name}
-            </h2>
-            <p className="text-xl text-slate-300 mb-2">{profile.title}</p>
-            <div className="flex items-center justify-center gap-2 text-slate-400">
-              <MapPin size={18} />
-              <span>{profile.location}</span>
+      <Section>
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] lg:gap-8">
+          <div className="gradient-border relative h-fit overflow-hidden rounded-3xl p-7 sm:p-9">
+            <div
+              aria-hidden="true"
+              className="absolute -left-20 -top-24 size-72 rounded-full bg-blue-500/15 blur-3xl"
+            />
+            <div className="relative">
+              <LogoMark className="size-14 rounded-2xl text-lg" />
+              <h2 className="mt-7 text-3xl font-semibold tracking-tight text-fg dark:text-white">{profile.name}</h2>
+              <ul className="mt-5 flex flex-wrap gap-2">
+                {profile.contactTitles.map((title) => (
+                  <li
+                    key={title}
+                    className="rounded-full border border-line-strong bg-white/[0.03] px-3 py-1 font-mono text-xs text-fg-muted"
+                  >
+                    {title}
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-6 flex items-center gap-2.5 text-[15px] text-fg">
+                <MapPin className="size-4 text-accent" aria-hidden="true" />
+                <span>
+                  <span className="sr-only">Location: </span>
+                  {profile.location}
+                </span>
+              </p>
+              <p className="mt-6 border-t border-white/[0.07] pt-6 text-sm leading-relaxed text-fg-muted">
+                Happy to talk about cloud infrastructure, Kubernetes platforms, automation, observability, and the
+                products I am building.
+              </p>
             </div>
           </div>
 
-          {/* Contact Methods */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
-            {/* Email */}
-            {profile.email ? (
-              <div className="p-6 bg-slate-800/50 backdrop-blur-sm border border-slate-700/50 rounded-xl hover:bg-slate-800/70 hover:border-blue-500/50 transition-all">
-                <div className="flex items-center gap-3 mb-3">
-                  <div className="p-3 bg-blue-500/10 rounded-lg">
-                    <Mail className="text-blue-400" size={24} />
-                  </div>
-                  <h3 className="text-xl font-semibold text-slate-100">Email</h3>
-                </div>
-                <p className="text-slate-300 mb-4">{profile.email}</p>
-                <button
-                  onClick={handleCopyEmail}
-                  className="flex items-center gap-2 px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white font-medium rounded-lg transition-colors w-full justify-center"
+          <div>
+            <h2 className="sr-only">Contact channels</h2>
+            <ul className="grid gap-4">
+              {profile.email ? (
+                <Channel
+                  icon={<Mail className="size-5" aria-hidden="true" />}
+                  label="Email"
+                  action={
+                    <>
+                      <CopyButton value={profile.email} label="Copy email address" />
+                      <ButtonLink href={`mailto:${profile.email}`} size="sm">
+                        Send email
+                      </ButtonLink>
+                    </>
+                  }
                 >
-                  {copied ? (
-                    <>
-                      <Check size={18} />
-                      Copied!
-                    </>
-                  ) : (
-                    <>
-                      <Copy size={18} />
-                      Copy Email
-                    </>
-                  )}
-                </button>
-              </div>
-            ) : (
-              <div className="p-6 bg-slate-800/30 border border-slate-700/30 rounded-xl">
-                <div className="flex items-center gap-3 mb-3">
-                  <div className="p-3 bg-slate-700/50 rounded-lg">
-                    <Mail className="text-slate-500" size={24} />
-                  </div>
-                  <h3 className="text-xl font-semibold text-slate-400">Email</h3>
-                </div>
-                <p className="text-slate-500">Email to be configured</p>
-              </div>
-            )}
+                  <a href={`mailto:${profile.email}`} className="transition-colors hover:text-fg dark:text-white">
+                    {profile.email}
+                  </a>
+                </Channel>
+              ) : (
+                <Channel
+                  icon={<Mail className="size-5" aria-hidden="true" />}
+                  label="Email"
+                  pending
+                  action={<Badge tone="slate">Coming soon</Badge>}
+                >
+                  A professional email address will be added here.
+                </Channel>
+              )}
 
-            {/* LinkedIn */}
-            {profile.linkedIn ? (
-              <a
-                href={profile.linkedIn}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-6 bg-slate-800/50 backdrop-blur-sm border border-slate-700/50 rounded-xl hover:bg-slate-800/70 hover:border-blue-500/50 transition-all group"
+              {profile.linkedIn ? (
+                <Channel
+                  icon={<LinkedInIcon className="size-5" />}
+                  label="LinkedIn"
+                  action={
+                    <ButtonLink href={profile.linkedIn} external variant="secondary" size="sm">
+                      View profile
+                      <ExternalLink className="size-4" aria-hidden="true" />
+                    </ButtonLink>
+                  }
+                >
+                  {profile.linkedIn.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")}
+                </Channel>
+              ) : (
+                <Channel
+                  icon={<LinkedInIcon className="size-5" />}
+                  label="LinkedIn"
+                  pending
+                  action={<Badge tone="slate">Coming soon</Badge>}
+                >
+                  A LinkedIn profile link will be added here.
+                </Channel>
+              )}
+
+              <Channel
+                icon={<GitHubIcon className="size-5" />}
+                label="GitHub"
+                action={
+                  <ButtonLink href={profile.github} external variant="secondary" size="sm">
+                    View profile
+                    <ExternalLink className="size-4" aria-hidden="true" />
+                  </ButtonLink>
+                }
               >
-                <div className="flex items-center gap-3 mb-3">
-                  <div className="p-3 bg-blue-500/10 rounded-lg group-hover:bg-blue-500/20 transition-colors">
-                    <Linkedin className="text-blue-400" size={24} />
-                  </div>
-                  <h3 className="text-xl font-semibold text-slate-100">LinkedIn</h3>
-                </div>
-                <p className="text-slate-300 mb-4">Connect on LinkedIn</p>
-                <span className="text-blue-400 font-medium">View Profile →</span>
-              </a>
-            ) : (
-              <div className="p-6 bg-slate-800/30 border border-slate-700/30 rounded-xl">
-                <div className="flex items-center gap-3 mb-3">
-                  <div className="p-3 bg-slate-700/50 rounded-lg">
-                    <Linkedin className="text-slate-500" size={24} />
-                  </div>
-                  <h3 className="text-xl font-semibold text-slate-400">LinkedIn</h3>
-                </div>
-                <p className="text-slate-500">LinkedIn profile to be configured</p>
-              </div>
-            )}
-          </div>
+                {profile.github.replace("https://", "")}
+              </Channel>
 
-          {/* Additional Links */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {/* GitHub */}
-            <a
-              href={profile.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="p-6 bg-slate-800/50 backdrop-blur-sm border border-slate-700/50 rounded-xl hover:bg-slate-800/70 hover:border-blue-500/50 transition-all group"
-            >
-              <div className="flex items-center gap-3 mb-3">
-                <div className="p-3 bg-blue-500/10 rounded-lg group-hover:bg-blue-500/20 transition-colors">
-                  <Github className="text-blue-400" size={24} />
-                </div>
-                <h3 className="text-xl font-semibold text-slate-100">GitHub</h3>
-              </div>
-              <p className="text-slate-300 mb-4">View my open source work and projects</p>
-              <span className="text-blue-400 font-medium">View Profile →</span>
-            </a>
-
-            {/* Resume */}
-            <button
-              className="p-6 bg-slate-800/50 backdrop-blur-sm border border-slate-700/50 rounded-xl hover:bg-slate-800/70 hover:border-blue-500/50 transition-all group text-left"
-              title="Resume download - to be configured"
-            >
-              <div className="flex items-center gap-3 mb-3">
-                <div className="p-3 bg-blue-500/10 rounded-lg group-hover:bg-blue-500/20 transition-colors">
-                  <Download className="text-blue-400" size={24} />
-                </div>
-                <h3 className="text-xl font-semibold text-slate-100">Resume</h3>
-              </div>
-              <p className="text-slate-300 mb-4">Download my professional resume</p>
-              <span className="text-blue-400 font-medium">Download PDF →</span>
-            </button>
-          </div>
-
-          {/* Professional Summary */}
-          <div className="mt-12 p-8 bg-gradient-to-br from-blue-900/20 to-cyan-900/20 backdrop-blur-sm border border-blue-500/30 rounded-xl">
-            <h3 className="text-2xl font-bold text-slate-100 mb-4">Open to Opportunities</h3>
-            <p className="text-slate-300 leading-relaxed mb-4">
-              I'm open to discussing DevOps engineering roles, cloud infrastructure projects,
-              platform engineering initiatives, and technical consulting opportunities.
-            </p>
-            <p className="text-slate-300 leading-relaxed">
-              With 10+ years in IT and 7+ years specializing in DevOps, I bring deep expertise in
-              Azure cloud platforms, Kubernetes orchestration, infrastructure automation, and building
-              reliable engineering systems at scale.
-            </p>
+              <Channel
+                icon={<FileText className="size-5" aria-hidden="true" />}
+                label="Resume"
+                pending={!hasResume}
+                action={<ResumeButton variant="secondary" size="sm" />}
+              >
+                {hasResume ? "Download my resume as a PDF." : "The resume will be available to download here."}
+              </Channel>
+            </ul>
           </div>
         </div>
-      </section>
-    </PageLayout>
+      </Section>
+    </>
   );
 }

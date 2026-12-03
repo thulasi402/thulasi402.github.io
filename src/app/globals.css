@@ -1,116 +1,372 @@
 @import "tailwindcss";
 
-* {
-  box-sizing: border-box;
-  padding: 0;
-  margin: 0;
+/* Enable class-based dark mode (Tailwind v4) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 }
 
-html {
-  scroll-behavior: smooth;
-}
+@theme {
+  /* Dark theme (default) */
+  --color-canvas: #050914;
+  --color-surface: #0a1020;
+  --color-surface-2: #0f172b;
+  --color-surface-3: #141e36;
+  --color-line: #1c2741;
+  --color-line-strong: #2a3a5e;
+  --color-fg: #e8eef9;
+  --color-fg-muted: #a3b3cc;
+  --color-fg-subtle: #7b8ca8;
+  --color-accent: #4c8dff;
 
-body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
-  background-color: #0f172a;
-  color: #e2e8f0;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
+  --animate-fade-up: fade-up 0.7s cubic-bezier(0.21, 1, 0.36, 1) both;
+  --animate-fade-in: fade-in 0.2s ease-out both;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-pulse-glow: pulse-glow 4s ease-in-out infinite;
+  --animate-particle: particle-float 20s linear infinite;
 
-/* Selection */
-::selection {
-  background-color: #3b82f6;
-  color: #ffffff;
-}
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
 
-::-moz-selection {
-  background-color: #3b82f6;
-  color: #ffffff;
-}
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
 
-/* Scrollbar */
-::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-}
+  @keyframes float {
+    0%, 100% {
+      transform: translateY(0) translateX(0);
+    }
+    25% {
+      transform: translateY(-20px) translateX(10px);
+    }
+    50% {
+      transform: translateY(-10px) translateX(-10px);
+    }
+    75% {
+      transform: translateY(-25px) translateX(5px);
+    }
+  }
 
-::-webkit-scrollbar-track {
-  background: #1e293b;
-}
+  @keyframes pulse-glow {
+    0%, 100% {
+      opacity: 0.5;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.8;
+      transform: scale(1.05);
+    }
+  }
 
-::-webkit-scrollbar-thumb {
-  background: #475569;
-  border-radius: 5px;
-}
+  @keyframes particle-float {
+    0% {
+      transform: translateY(100vh) translateX(0);
+      opacity: 0;
+    }
+    10% {
+      opacity: 1;
+    }
+    90% {
+      opacity: 1;
+    }
+    100% {
+      transform: translateY(-100vh) translateX(100px);
+      opacity: 0;
+    }
+  }
 
-::-webkit-scrollbar-thumb:hover {
-  background: #64748b;
-}
-
-/* Focus states */
-:focus-visible {
-  outline: 2px solid #3b82f6;
-  outline-offset: 2px;
-}
-
-/* Links */
-a {
-  color: inherit;
-  text-decoration: none;
-}
-
-/* Smooth animations */
-@media (prefers-reduced-motion: no-preference) {
-  * {
-    scroll-behavior: smooth;
+  @keyframes shimmer {
+    0% {
+      background-position: -200% 0;
+    }
+    100% {
+      background-position: 200% 0;
+    }
   }
 }
 
-/* Loading animation */
-@keyframes fadeIn {
+/* Element-level rules must stay inside a layer: unlayered CSS outranks every Tailwind utility. */
+@layer base {
+  html {
+    color-scheme: dark;
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+    scrollbar-color: var(--color-line-strong) transparent;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Light theme */
+  html[data-theme="light"] {
+    color-scheme: light;
+    --color-canvas: #f8fafc;
+    --color-surface: #ffffff;
+    --color-surface-2: #f1f5f9;
+    --color-surface-3: #e2e8f0;
+    --color-line: #e2e8f0;
+    --color-line-strong: #cbd5e1;
+    --color-fg: #0f172a;
+    --color-fg-muted: #475569;
+    --color-fg-subtle: #64748b;
+    --color-accent: #2563eb;
+    scrollbar-color: var(--color-line-strong) transparent;
+  }
+
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-fg);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+
+  ::selection {
+    background-color: rgb(76 141 255 / 0.35);
+    color: #fff;
+  }
+
+  html[data-theme="light"] ::selection {
+    background-color: rgb(37 99 235 / 0.25);
+    color: #0f172a;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .pattern-grid {
+    background-image:
+      linear-gradient(to right, rgb(148 163 184 / 0.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(148 163 184 / 0.06) 1px, transparent 1px);
+    background-size: 4rem 4rem;
+    background-position: center top;
+  }
+
+  .pattern-dots {
+    background-image: radial-gradient(rgb(148 163 184 / 0.14) 1px, transparent 1px);
+    background-size: 1.25rem 1.25rem;
+  }
+
+  .fade-radial {
+    mask-image: radial-gradient(ellipse 85% 75% at 50% 0%, #000 25%, transparent 100%);
+  }
+
+  .fade-bottom {
+    mask-image: linear-gradient(to bottom, #000 0%, #000 35%, transparent 100%);
+  }
+
+  .page-glow {
+    background:
+      radial-gradient(62rem 30rem at 50% -9rem, rgb(37 99 235 / 0.3), transparent 70%),
+      radial-gradient(30rem 24rem at 92% 10%, rgb(34 211 238 / 0.1), transparent 70%),
+      radial-gradient(28rem 22rem at 4% 26%, rgb(139 92 246 / 0.09), transparent 70%);
+  }
+
+  html[data-theme="light"] .page-glow {
+    background:
+      radial-gradient(62rem 30rem at 50% -9rem, rgb(37 99 235 / 0.12), transparent 70%),
+      radial-gradient(30rem 24rem at 92% 10%, rgb(34 211 238 / 0.08), transparent 70%),
+      radial-gradient(28rem 22rem at 4% 26%, rgb(139 92 246 / 0.06), transparent 70%);
+  }
+
+  /* Animated orbs */
+  .orb {
+    animation: var(--animate-float);
+  }
+
+  .orb-1 {
+    animation-delay: 0s;
+  }
+
+  .orb-2 {
+    animation-delay: -2s;
+    animation-duration: 8s;
+  }
+
+  .orb-3 {
+    animation-delay: -4s;
+    animation-duration: 10s;
+  }
+
+  /* Particles */
+  .particle {
+    animation: var(--animate-particle);
+  }
+
+  /* Mesh gradient */
+  .mesh-gradient {
+    background:
+      radial-gradient(at 40% 20%, rgb(59 130 246 / 0.15) 0px, transparent 50%),
+      radial-gradient(at 80% 0%, rgb(34 211 238 / 0.1) 0px, transparent 50%),
+      radial-gradient(at 0% 50%, rgb(139 92 246 / 0.1) 0px, transparent 50%),
+      radial-gradient(at 80% 50%, rgb(236 72 153 / 0.08) 0px, transparent 50%),
+      radial-gradient(at 0% 100%, rgb(16 185 129 / 0.08) 0px, transparent 50%);
+    animation: mesh-shift 20s ease-in-out infinite;
+  }
+
+  html[data-theme="light"] .mesh-gradient {
+    background:
+      radial-gradient(at 40% 20%, rgb(59 130 246 / 0.08) 0px, transparent 50%),
+      radial-gradient(at 80% 0%, rgb(34 211 238 / 0.06) 0px, transparent 50%),
+      radial-gradient(at 0% 50%, rgb(139 92 246 / 0.06) 0px, transparent 50%),
+      radial-gradient(at 80% 50%, rgb(236 72 153 / 0.04) 0px, transparent 50%),
+      radial-gradient(at 0% 100%, rgb(16 185 129 / 0.04) 0px, transparent 50%);
+  }
+
+  @keyframes mesh-shift {
+    0%, 100% {
+      filter: blur(60px);
+    }
+    50% {
+      filter: blur(80px);
+    }
+  }
+
+  /* Profile image glow */
+  .profile-glow {
+    box-shadow:
+      0 0 60px 20px rgb(59 130 246 / 0.3),
+      0 0 100px 40px rgb(34 211 238 / 0.2);
+  }
+
+  html[data-theme="light"] .profile-glow {
+    box-shadow:
+      0 0 60px 20px rgb(59 130 246 / 0.15),
+      0 0 100px 40px rgb(34 211 238 / 0.1);
+  }
+
+  /* Shimmer effect for cards */
+  .shimmer {
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgb(255 255 255 / 0.05) 50%,
+      transparent 100%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 3s ease-in-out infinite;
+  }
+
+  html[data-theme="light"] .shimmer {
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgb(0 0 0 / 0.03) 50%,
+      transparent 100%
+    );
+    background-size: 200% 100%;
+  }
+
+  .gradient-border {
+    border: 1px solid transparent;
+    background:
+      linear-gradient(var(--color-surface), var(--color-surface)) padding-box,
+      linear-gradient(140deg, rgb(76 141 255 / 0.75), rgb(34 211 238 / 0.3) 32%, rgb(148 163 184 / 0.14) 68%) border-box;
+  }
+
+  /* Scroll-linked entrance; browsers without view timelines simply show the content. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .reveal {
+        animation: reveal linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 40%;
+      }
+    }
+  }
+
+  /*
+   * Diagrams. The frame is a size container: its width, not the viewport, picks the layout
+   * (the 960px below matches WIDE_FRAME_MIN in src/lib/mermaid-config.ts).
+   *
+   * Mermaid sizes its SVG with width:100% and a max-width equal to the natural width, so a diagram
+   * never upscales. The min-width stops it shrinking until the text is unreadable; past that point
+   * the frame scrolls sideways instead.
+   */
+  .diagram-frame {
+    container-type: inline-size;
+  }
+
+  .diagram,
+  .diagram-placeholder {
+    --diagram-min-scale: 0.75;
+  }
+
+  .diagram {
+    min-width: calc(var(--diagram-width, 0px) * var(--diagram-min-scale));
+  }
+
+  .diagram svg {
+    display: block;
+    height: auto;
+    margin-inline: auto;
+  }
+
+  /* Takes exactly the box the rendered diagram will take: same width limits, same aspect ratio. */
+  .diagram-placeholder {
+    --w: var(--narrow-w);
+    --h: var(--narrow-h);
+    width: 100%;
+    min-width: calc(var(--w) * var(--diagram-min-scale) * 1px);
+    max-width: calc(var(--w) * 1px);
+    aspect-ratio: var(--w) / var(--h);
+    margin-inline: auto;
+  }
+
+  @container (width >= 960px) {
+    .diagram,
+    .diagram-placeholder {
+      --diagram-min-scale: 0.68;
+    }
+
+    .diagram-placeholder {
+      --w: var(--wide-w);
+      --h: var(--wide-h);
+    }
+  }
+}
+
+@keyframes reveal {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(18px);
   }
   to {
     opacity: 1;
     transform: translateY(0);
-  }
-}
-
-.animate-fadeIn {
-  animation: fadeIn 0.5s ease-out;
-}
-
-/* Line clamp utilities */
-.line-clamp-2 {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.line-clamp-3 {
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-/* Mermaid diagram container */
-.mermaid {
-  background: transparent;
-}
-
-/* Print styles */
-@media print {
-  body {
-    background: white;
-    color: black;
-  }
-
-  nav, footer {
-    display: none;
   }
 }

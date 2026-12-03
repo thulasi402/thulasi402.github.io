@@ -1,130 +1,81 @@
+import type { IconName } from "@/components/ui/Icon";
+
 export interface SkillCategory {
+  id: string;
   name: string;
-  icon: string;
+  icon: IconName;
+  summary: string;
   skills: string[];
+  /** Slugs from projects.ts where this category is applied. */
+  appliedIn: string[];
+  /** Slugs from products.ts that build on this category. */
+  relatedProducts?: string[];
 }
 
 export const skillCategories: SkillCategory[] = [
   {
-    name: "Cloud Platforms",
+    id: "cloud",
+    name: "Cloud",
     icon: "cloud",
+    summary: "Azure-first infrastructure across subscriptions and environments, with multi-cloud breadth.",
     skills: [
       "Microsoft Azure",
-      "Amazon Web Services (AWS)",
-      "Google Cloud Platform (GCP)",
+      "AWS",
+      "Google Cloud Platform",
       "Azure Storage",
       "Azure Key Vault",
       "Azure Container Registry",
       "Azure Networking",
-      "Azure Policy & Governance"
-    ]
+    ],
+    appliedIn: ["azure-aks-management", "azure-automation"],
   },
   {
-    name: "Container Orchestration",
-    icon: "box",
-    skills: [
-      "Kubernetes",
-      "Azure Kubernetes Service (AKS)",
-      "Docker",
-      "Helm",
-      "Ingress Controllers",
-      "Container Registry Management",
-      "Pod Disruption Budgets",
-      "Kubernetes Networking"
-    ]
+    id: "containers",
+    name: "Containers",
+    icon: "boxes",
+    summary: "Running and upgrading Kubernetes platforms and the workloads deployed on them.",
+    skills: ["Kubernetes", "AKS", "Docker", "Helm", "Ingress", "Container Registry"],
+    appliedIn: ["azure-aks-management", "rabbitmq-monitoring"],
   },
   {
+    id: "iac",
     name: "Infrastructure as Code",
-    icon: "file-code",
-    skills: [
-      "Terraform",
-      "Azure CLI",
-      "PowerShell",
-      "Python Automation",
-      "Infrastructure Automation",
-      "Configuration Management",
-      "Azure Resource Manager (ARM)"
-    ]
+    icon: "fileCode",
+    summary: "Provisioning and operating infrastructure through code and scripts instead of manual steps.",
+    skills: ["Terraform", "Infrastructure Automation", "Azure CLI", "PowerShell", "Python"],
+    appliedIn: ["azure-automation", "azure-aks-management"],
   },
   {
-    name: "CI/CD & GitOps",
-    icon: "git-branch",
-    skills: [
-      "GitHub Actions",
-      "Bitbucket Pipelines",
-      "Jenkins",
-      "Devtron",
-      "ArgoCD",
-      "GitOps Workflows",
-      "Pipeline Automation",
-      "Deployment Strategies"
-    ]
+    id: "cicd",
+    name: "CI/CD and GitOps",
+    icon: "gitBranch",
+    summary: "Build and deployment pipelines, moving toward Git as the source of truth for environments.",
+    skills: ["GitHub Actions", "Bitbucket Pipelines", "Jenkins", "Devtron", "ArgoCD", "GitOps"],
+    appliedIn: ["cicd-modernization"],
   },
   {
-    name: "Observability & Monitoring",
+    id: "observability",
+    name: "Observability",
     icon: "activity",
-    skills: [
-      "Elasticsearch",
-      "Kibana",
-      "ELK Stack",
-      "ECK Operator",
-      "Filebeat",
-      "Prometheus",
-      "Grafana",
-      "Log Aggregation",
-      "Metrics & Alerting"
-    ]
+    summary: "Centralized logging, metrics, and dashboards for the platform and its workloads.",
+    skills: ["Elasticsearch", "Kibana", "ELK Stack", "ECK Operator", "Filebeat", "Prometheus", "Grafana"],
+    appliedIn: ["centralized-logging"],
   },
   {
-    name: "Messaging & Queuing",
-    icon: "message-square",
-    skills: [
-      "RabbitMQ",
-      "Queue Monitoring",
-      "Message Broker Management"
-    ]
+    id: "messaging",
+    name: "Messaging",
+    icon: "messages",
+    summary: "Operating message brokers and monitoring queue depth, backlog, and node health.",
+    skills: ["RabbitMQ"],
+    appliedIn: ["rabbitmq-monitoring"],
   },
   {
-    name: "Cloud FinOps",
-    icon: "dollar-sign",
-    skills: [
-      "Azure Cost Management",
-      "Kubecost",
-      "Cloud Cost Optimization",
-      "Multi-cloud Cost Analysis",
-      "Resource Utilization Analysis",
-      "FinOps Best Practices"
-    ]
+    id: "finops",
+    name: "FinOps",
+    icon: "wallet",
+    summary: "Making cloud and Kubernetes spend visible, attributable, and actionable.",
+    skills: ["Azure Cost Management", "Kubecost", "Cloud Cost Optimization", "Multi-cloud Cost Management"],
+    appliedIn: ["azure-automation"],
+    relatedProducts: ["kubesave", "multicloud-finops"],
   },
-  {
-    name: "Programming & Scripting",
-    icon: "code-2",
-    skills: [
-      "Python",
-      "PowerShell",
-      "Bash",
-      "YAML",
-      "JSON",
-      "REST APIs"
-    ]
-  }
-];
-
-export const certifications = [
-  {
-    name: "Microsoft Azure Administrator Associate",
-    code: "AZ-104",
-    issuer: "Microsoft",
-    status: "completed",
-    year: "2026", // Completion year to be provided
-    credentialUrl: "" // Optional credential URL
-  },
-  {
-    name: "Microsoft DevOps Engineer Expert",
-    code: "AZ-400",
-    issuer: "Microsoft",
-    status: "planned", // Only shown if confirmed
-    year: null,
-    credentialUrl: ""
-  }
 ];

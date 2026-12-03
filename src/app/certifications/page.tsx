@@ -1,126 +1,160 @@
-import PageLayout from "@/components/PageLayout";
-import SectionHeader from "@/components/SectionHeader";
-import { certifications } from "@/data/skills";
-import { Award, ExternalLink, Clock } from "lucide-react";
+import { ArrowRight, Award, BadgeCheck, CirclePlus, ExternalLink } from "lucide-react";
+import CtaBanner from "@/components/CtaBanner";
+import PageHeader from "@/components/PageHeader";
+import Section from "@/components/Section";
+import { Badge } from "@/components/StatusBadge";
+import ButtonLink from "@/components/ui/Button";
+import SectionHeading from "@/components/ui/SectionHeading";
+import { certifications, type Certification } from "@/data/certifications";
+import { cn } from "@/lib/cn";
+import { pageMetadata } from "@/lib/metadata";
+import { card } from "@/lib/styles";
 
-export const metadata = {
-  title: "Certifications | Thulasi Reddy",
-  description: "Professional certifications in Microsoft Azure and DevOps engineering."
-};
+export const metadata = pageMetadata({
+  title: "Certifications",
+  description:
+    "Professional certifications held by Thulasi Reddy, including Microsoft Azure Administrator Associate (AZ-104).",
+  path: "/certifications/",
+});
+
+const shown = certifications.filter((certification) => certification.visible);
+const completed = shown.filter((certification) => certification.status === "completed");
+const inPreparation = shown.filter((certification) => certification.status === "in-preparation");
+
+function CompletedCertification({ certification }: { certification: Certification }) {
+  return (
+    <article className="gradient-border relative overflow-hidden rounded-3xl">
+      <div
+        aria-hidden="true"
+        className="absolute -right-24 -top-24 size-72 rounded-full bg-blue-500/15 blur-3xl"
+      />
+      <div className="relative grid gap-10 p-6 sm:p-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-14">
+        <div className="flex flex-col">
+          <div className="flex items-center justify-between gap-4">
+            <span className="grid size-14 place-items-center rounded-2xl border border-blue-400/30 bg-blue-500/10 text-blue-300 shadow-[inset_0_1px_0_0_rgb(255_255_255/0.1)]">
+              <Award className="size-7" aria-hidden="true" />
+            </span>
+            <Badge tone="green">Completed</Badge>
+          </div>
+
+          <p className="mt-8 font-mono text-sm font-medium tracking-[0.18em] text-accent">{certification.code}</p>
+          <h2 className="mt-2 text-3xl font-semibold leading-tight tracking-tight text-fg dark:text-white sm:text-4xl">
+            {certification.name}
+          </h2>
+
+          <dl className="mt-6 flex flex-wrap gap-x-10 gap-y-4">
+            <div>
+              <dt className="text-xs text-fg-subtle">Issued by</dt>
+              <dd className="mt-1 text-[15px] font-medium text-fg">{certification.issuer}</dd>
+            </div>
+            {certification.year ? (
+              <div>
+                <dt className="text-xs text-fg-subtle">Year</dt>
+                <dd className="mt-1 text-[15px] font-medium text-fg">{certification.year}</dd>
+              </div>
+            ) : null}
+            <div>
+              <dt className="text-xs text-fg-subtle">Exam</dt>
+              <dd className="mt-1 text-[15px] font-medium text-fg">{certification.code}</dd>
+            </div>
+          </dl>
+
+          {certification.credentialUrl ? (
+            <div className="mt-auto pt-8">
+              <ButtonLink href={certification.credentialUrl} external variant="secondary">
+                <BadgeCheck className="size-4" aria-hidden="true" />
+                Verify credential
+                <ExternalLink className="size-4" aria-hidden="true" />
+              </ButtonLink>
+            </div>
+          ) : null}
+        </div>
+
+        {certification.covers && certification.covers.length > 0 ? (
+          <div className="rounded-2xl border border-line bg-canvas/50 p-6 sm:p-7">
+            <h3 className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-fg-subtle">
+              What the certification covers
+            </h3>
+            <ul className="mt-5 space-y-4">
+              {certification.covers.map((item) => (
+                <li key={item} className="flex gap-3 text-[15px] leading-relaxed text-fg-muted">
+                  <BadgeCheck className="mt-0.5 size-5 shrink-0 text-cyan-300" aria-hidden="true" />
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+      </div>
+    </article>
+  );
+}
 
 export default function CertificationsPage() {
-  const completed = certifications.filter((cert) => cert.status === "completed");
-  const planned = certifications.filter((cert) => cert.status === "planned");
-
   return (
-    <PageLayout>
-      <section className="py-20 bg-slate-900 min-h-screen">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <SectionHeader
-            subtitle="Professional Certifications"
-            title="Validated Expertise"
-            description="Industry-recognized certifications demonstrating cloud and DevOps engineering expertise."
-            centered
-          />
+    <>
+      <PageHeader
+        eyebrow="Certifications"
+        title="Certifications"
+        description="Credentials that back the hands-on work. A certification is listed as completed only once it has been earned."
+      />
 
-          {/* Completed Certifications */}
-          {completed.length > 0 && (
-            <div className="mb-12">
-              <h3 className="text-2xl font-bold text-slate-100 mb-6 flex items-center gap-2">
-                <Award className="text-blue-400" size={28} />
-                Completed Certifications
-              </h3>
-              <div className="grid grid-cols-1 gap-6">
-                {completed.map((cert, index) => (
-                  <div
-                    key={index}
-                    className="p-6 bg-gradient-to-br from-blue-900/20 to-cyan-900/20 backdrop-blur-sm border border-blue-500/30 rounded-xl hover:border-blue-500/50 transition-all"
-                  >
-                    <div className="flex flex-col md:flex-row md:items-center md:justify-between">
-                      <div className="mb-4 md:mb-0">
-                        <h4 className="text-2xl font-bold text-slate-100 mb-2">
-                          {cert.name}
-                        </h4>
-                        <div className="flex items-center gap-4 text-slate-400">
-                          <span className="font-mono text-blue-400 font-semibold">
-                            {cert.code}
-                          </span>
-                          <span>•</span>
-                          <span>{cert.issuer}</span>
-                          {cert.year && (
-                            <>
-                              <span>•</span>
-                              <span>{cert.year}</span>
-                            </>
-                          )}
-                        </div>
-                      </div>
-                      {cert.credentialUrl && (
-                        <a
-                          href={cert.credentialUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-2 px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white font-medium rounded-lg transition-colors"
-                        >
-                          View Credential
-                          <ExternalLink size={16} />
-                        </a>
-                      )}
-                    </div>
-                  </div>
-                ))}
+      <Section>
+        <div className="grid gap-6">
+          {completed.map((certification) => (
+            <CompletedCertification key={certification.code} certification={certification} />
+          ))}
+        </div>
+
+        <div className={cn("grid gap-5 sm:grid-cols-2", completed.length > 0 && "mt-6")}>
+          {inPreparation.map((certification) => (
+            <article key={certification.code} className={cn(card, "p-6 sm:p-7")}>
+              <div className="flex items-center justify-between gap-4">
+                <p className="font-mono text-sm font-medium tracking-[0.18em] text-accent">{certification.code}</p>
+                <Badge tone="amber">In preparation</Badge>
               </div>
-            </div>
-          )}
+              <h2 className="mt-4 text-xl font-semibold tracking-tight text-fg dark:text-white">{certification.name}</h2>
+              <p className="mt-2 text-sm text-fg-muted">{certification.issuer}</p>
+            </article>
+          ))}
 
-          {/* Planned Certifications */}
-          {planned.length > 0 && (
+          <div
+            className={cn(
+              "flex items-start gap-4 rounded-2xl border border-dashed border-line-strong p-6 sm:p-7",
+              inPreparation.length % 2 === 0 && "sm:col-span-2",
+            )}
+          >
+            <CirclePlus className="mt-0.5 size-5 shrink-0 text-fg-subtle" aria-hidden="true" />
             <div>
-              <h3 className="text-2xl font-bold text-slate-100 mb-6 flex items-center gap-2">
-                <Clock className="text-yellow-400" size={28} />
-                In Preparation
-              </h3>
-              <div className="grid grid-cols-1 gap-6">
-                {planned.map((cert, index) => (
-                  <div
-                    key={index}
-                    className="p-6 bg-slate-800/50 backdrop-blur-sm border border-slate-700/50 rounded-xl"
-                  >
-                    <div className="flex items-start justify-between">
-                      <div>
-                        <h4 className="text-xl font-bold text-slate-100 mb-2">
-                          {cert.name}
-                        </h4>
-                        <div className="flex items-center gap-4 text-slate-400">
-                          <span className="font-mono text-yellow-400 font-semibold">
-                            {cert.code}
-                          </span>
-                          <span>•</span>
-                          <span>{cert.issuer}</span>
-                        </div>
-                      </div>
-                      <span className="px-3 py-1 bg-yellow-500/10 text-yellow-400 text-sm font-semibold uppercase tracking-wider rounded-full border border-yellow-500/30">
-                        In Progress
-                      </span>
-                    </div>
-                  </div>
-                ))}
-              </div>
+              <h2 className="text-base font-semibold text-fg">More certifications</h2>
+              <p className="mt-1.5 text-sm leading-relaxed text-fg-subtle">
+                Further certifications will be listed here once they are completed.
+              </p>
             </div>
-          )}
-
-          {/* Additional Information */}
-          <div className="mt-12 p-6 bg-slate-800/30 border border-slate-700/30 rounded-xl">
-            <h3 className="text-xl font-bold text-slate-100 mb-3">Continuous Learning</h3>
-            <p className="text-slate-300 leading-relaxed">
-              I am committed to continuous professional development and staying current with the latest
-              technologies and best practices in cloud infrastructure, DevOps, and platform engineering.
-              Professional certifications validate hands-on expertise and demonstrate commitment to
-              maintaining industry-standard knowledge.
-            </p>
           </div>
         </div>
-      </section>
-    </PageLayout>
+      </Section>
+
+      <Section tone="raised">
+        <SectionHeading
+          eyebrow="In practice"
+          title="Where the certification is applied"
+          description="Azure administration is the foundation for the infrastructure, governance, and automation work described across this site."
+          action={
+            <ButtonLink href="/expertise/" variant="secondary" size="sm">
+              Technical expertise
+              <ArrowRight
+                className="size-4 transition-transform group-hover/btn:translate-x-0.5"
+                aria-hidden="true"
+              />
+            </ButtonLink>
+          }
+        />
+      </Section>
+
+      <div className="pt-20 sm:pt-24">
+        <CtaBanner />
+      </div>
+    </>
   );
 }

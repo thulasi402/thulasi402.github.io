@@ -2,6 +2,9 @@
   "name": "thulasireddy-portfolio",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -9,11 +12,11 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "lucide-react": "^1.86.0",
+    "mermaid": "^12.4.1",
     "next": "16.5.0",
     "react": "19.3.1",
-    "react-dom": "19.3.1",
-    "lucide-react": "^0.468.0",
-    "framer-motion": "^11.15.0"
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",

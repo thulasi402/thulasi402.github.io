@@ -1,371 +1,106 @@
-# Deployment Guide for thulasireddy.com
+# Deploying thulasireddy.com
 
-## 🚀 Complete Deployment Checklist
+The site is published by GitHub Pages from the `thulasi402/thulasi402.github.io` repository.
 
-### Phase 1: Pre-Deployment Configuration
+## How a deployment happens
 
-#### 1.1 Personal Information Updates
-Before deploying, complete these configuration items:
+1. A commit is pushed to `main`.
+2. The workflow in `.github/workflows/deploy.yml` runs: it installs dependencies with `npm ci`
+   on Node.js 22, runs `npm run build`, and uploads the `out/` folder.
+3. GitHub Pages publishes that folder. The run appears under the repository's **Actions** tab, and
+   the site is live a minute or two after it turns green.
 
-**File: `src/data/profile.ts`**
-```typescript
-// Update these fields:
-email: "your.email@domain.com",           // Add your email
-linkedIn: "https://linkedin.com/in/...",  // Add LinkedIn URL
-```
+The workflow can also be started by hand: **Actions > Deploy to GitHub Pages > Run workflow**.
 
-**File: `src/data/experience.ts`**
-```typescript
-// Update these fields:
-company: "Your Company Name",              // Replace "To be configured"
-period: "Month Year - Present",           // Add employment dates
-```
+Because every push to `main` goes live, check changes locally first (`npm run lint`,
+`npx tsc --noEmit`, `npm run build`).
 
-**File: `src/data/skills.ts`**
-```typescript
-// Update certification year:
-year: "2024",                             // Add completion year for AZ-104
-credentialUrl: "https://..."              // Optional: Add credential URL
-```
+## One-time setup
 
-#### 1.2 Resume File
-1. Add your resume as `public/resume.pdf`
-2. The download link is already configured
+### 1. GitHub Pages
 
-#### 1.3 Test Build Locally
+In the repository, open **Settings > Pages**:
+
+- **Source**: GitHub Actions.
+- **Custom domain**: `thulasireddy.com`, then **Save**. GitHub checks the DNS records and requests
+  a certificate. This can take from a few minutes to an hour.
+- **Enforce HTTPS**: tick it once the option becomes available.
+
+The custom domain has to be set here. `public/CNAME` is kept in the repository as a record of the
+domain, but GitHub ignores that file when a site is deployed by GitHub Actions.
+
+Until the custom domain is connected, the site is reachable at <https://thulasi402.github.io>.
+
+### 2. DNS
+
+The domain's nameservers are Cloudflare's, so these records are managed in the Cloudflare
+dashboard under **DNS > Records**. Remove any existing `A`, `AAAA`, or `CNAME` records for
+`thulasireddy.com` and `www` first (for example a registrar parking record), then add:
+
+| Type    | Name  | Value                 | Proxy status |
+| ------- | ----- | --------------------- | ------------ |
+| `A`     | `@`   | `185.199.108.153`     | DNS only     |
+| `A`     | `@`   | `185.199.109.153`     | DNS only     |
+| `A`     | `@`   | `185.199.110.153`     | DNS only     |
+| `A`     | `@`   | `185.199.111.153`     | DNS only     |
+| `AAAA`  | `@`   | `2606:50c0:8000::153` | DNS only     |
+| `AAAA`  | `@`   | `2606:50c0:8001::153` | DNS only     |
+| `AAAA`  | `@`   | `2606:50c0:8002::153` | DNS only     |
+| `AAAA`  | `@`   | `2606:50c0:8003::153` | DNS only     |
+| `CNAME` | `www` | `thulasi402.github.io` | DNS only    |
+
+The `AAAA` records are optional; they add IPv6.
+
+Keep the proxy status on **DNS only** (grey cloud). With the Cloudflare proxy switched on, GitHub
+cannot verify the domain or issue its certificate, and visitors get Cloudflare error 525 or 526.
+
+### 3. Verify the domain (recommended)
+
+Under your GitHub account's **Settings > Pages**, add `thulasireddy.com` as a verified domain and
+create the `TXT` record GitHub shows you. This stops anyone else from attaching the domain to
+their own Pages site.
+
+## Checking a deployment
+
 ```bash
-npm run build
-```
-Verify no errors occur.
-
-### Phase 2: GitHub Repository Setup
-
-#### 2.1 Initialize Git Repository (if not done)
-```bash
-git init
-git add .
-git commit -m "Initial commit: Complete portfolio implementation"
-git branch -M main
-git remote add origin https://github.com/thulasi402/thulasireddy-portfolio.git
-git push -u origin main
-```
-
-#### 2.2 Enable GitHub Pages
-
-1. Go to repository: `https://github.com/thulasi402/thulasireddy-portfolio`
-2. Navigate to: **Settings → Pages**
-3. Under "Build and deployment":
-   - Source: **GitHub Actions**
-   - Click **Save**
-
-### Phase 3: DNS Configuration
-
-#### 3.1 Configure Domain (thulasireddy.com)
-
-Log in to your domain registrar and add these DNS records:
-
-**A Records (GitHub Pages IPs):**
-```
-Type: A
-Name: @
-TTL: 3600
-Value: 185.199.108.153
-
-Type: A
-Name: @
-TTL: 3600
-Value: 185.199.109.153
-
-Type: A
-Name: @
-TTL: 3600
-Value: 185.199.110.153
-
-Type: A
-Name: @
-TTL: 3600
-Value: 185.199.111.153
-```
-
-**CNAME Record (www subdomain):**
-```
-Type: CNAME
-Name: www
-TTL: 3600
-Value: thulasi402.github.io
-```
-
-#### 3.2 Verify DNS Configuration
-
-After adding DNS records, verify propagation:
-```bash
-# Check A records
+# DNS: should list the four 185.199.x.153 addresses
 nslookup thulasireddy.com
 
-# Check CNAME
-nslookup www.thulasireddy.com
+# The site: should print HTTP 200
+curl -I https://thulasireddy.com
+
+# www should redirect to the apex domain
+curl -I https://www.thulasireddy.com
 ```
 
-**Note:** DNS propagation can take 24-48 hours.
+Then open the site and check:
 
-### Phase 4: GitHub Pages Custom Domain
+- <https://thulasireddy.com/sitemap.xml> and <https://thulasireddy.com/robots.txt> load.
+- A made-up address such as `/nope/` shows the site's own "Page not found" page.
+- The architecture page renders its diagrams.
 
-#### 4.1 Configure Custom Domain in GitHub
+## Launch checklist
 
-1. Go to: **Settings → Pages**
-2. Under "Custom domain":
-   - Enter: `thulasireddy.com`
-   - Click **Save**
-3. Wait for DNS check to complete
-4. Once verified, check **Enforce HTTPS**
+- [ ] Email and LinkedIn added in `src/data/profile.ts`, or left empty on purpose.
+- [ ] `public/resume.pdf` added, or the disabled download button accepted for now.
+- [ ] Experience, certification, and product details in `src/data/` reviewed for accuracy.
+- [ ] Product feature statuses in `src/data/products.ts` reflect what actually works.
+- [ ] `npm run lint`, `npx tsc --noEmit`, and `npm run build` pass.
+- [ ] Changes pushed to `main` and the Actions run is green.
+- [ ] Pages source is GitHub Actions and the custom domain is saved.
+- [ ] DNS records point at GitHub Pages with proxy status DNS only.
+- [ ] Certificate issued and Enforce HTTPS ticked.
+- [ ] `https://thulasireddy.com` loads on a phone and on a desktop browser.
+- [ ] Sitemap submitted in Google Search Console (optional).
 
-The `public/CNAME` file is already configured with your domain.
+## Troubleshooting
 
-### Phase 5: Deployment
-
-#### 5.1 Trigger First Deployment
-
-```bash
-# Make any final changes
-git add .
-git commit -m "Deploy production portfolio"
-git push origin main
-```
-
-#### 5.2 Monitor Deployment
-
-1. Go to: **Actions** tab in GitHub
-2. Watch the "Deploy to GitHub Pages" workflow
-3. Deployment typically takes 2-3 minutes
-
-#### 5.3 Verify Deployment
-
-Once deployment completes:
-
-1. **Via GitHub Pages URL:**
-   - `https://thulasi402.github.io/`
-
-2. **Via Custom Domain (after DNS propagation):**
-   - `https://thulasireddy.com`
-   - `https://www.thulasireddy.com`
-
-### Phase 6: Post-Deployment Verification
-
-#### 6.1 Check All Pages Load
-- [ ] Homepage: `/`
-- [ ] About: `/about`
-- [ ] Experience: `/experience`
-- [ ] Expertise: `/expertise`
-- [ ] Projects: `/projects`
-- [ ] Architecture: `/architecture`
-- [ ] Products: `/products`
-- [ ] Certifications: `/certifications`
-- [ ] Contact: `/contact`
-
-#### 6.2 Verify Features
-- [ ] Navigation works on all pages
-- [ ] Mobile menu functions correctly
-- [ ] All links are working
-- [ ] Images load correctly
-- [ ] Responsive design works on mobile
-- [ ] SEO metadata is present (view page source)
-
-#### 6.3 Test Performance
-- Use [PageSpeed Insights](https://pagespeed.web.dev/)
-- Check mobile and desktop scores
-- Verify loading times
-
-### Phase 7: Optional Enhancements
-
-#### 7.1 Add Google Analytics (Optional)
-
-If you want analytics:
-
-1. Create Google Analytics 4 property
-2. Get tracking ID (G-XXXXXXXXXX)
-3. Add to `src/app/layout.tsx`:
-
-```typescript
-// Add this in the <head> section
-<Script
-  src={`https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX`}
-  strategy="afterInteractive"
-/>
-<Script id="google-analytics" strategy="afterInteractive">
-  {`
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'G-XXXXXXXXXX');
-  `}
-</Script>
-```
-
-#### 7.2 Add Sitemap (Optional)
-
-Generate sitemap for better SEO:
-
-**File: `public/sitemap.xml`**
-```xml
-<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://thulasireddy.com/</loc>
-    <lastmod>2026-12-03</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
-  </url>
-  <url>
-    <loc>https://thulasireddy.com/about/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <!-- Add other pages -->
-</urlset>
-```
-
-## 🔧 Troubleshooting
-
-### Build Fails in GitHub Actions
-
-**Check:**
-1. View workflow logs in Actions tab
-2. Verify all dependencies in package.json
-3. Ensure no TypeScript errors locally
-4. Check Next.js version compatibility
-
-**Solution:**
-```bash
-# Test locally first
-npm run build
-
-# If successful, commit and push
-git add .
-git commit -m "Fix build issues"
-git push
-```
-
-### Custom Domain Not Working
-
-**Common Issues:**
-
-1. **DNS not propagated:**
-   - Wait 24-48 hours
-   - Use DNS checker: https://dnschecker.org
-
-2. **HTTPS not enforcing:**
-   - Wait for DNS to fully propagate
-   - GitHub needs to provision SSL certificate
-   - Can take several hours
-
-3. **404 errors:**
-   - Verify CNAME file exists in `public/`
-   - Check GitHub Pages settings
-   - Ensure domain is correctly configured
-
-### Pages Show 404
-
-**Check:**
-1. Verify build completed successfully
-2. Check `out/` directory has all pages
-3. Ensure `trailingSlash: true` in next.config.ts
-4. Clear browser cache
-
-### Mermaid Diagrams Not Rendering
-
-**Solution:**
-Add Mermaid.js CDN in architecture page or use static images as fallback.
-
-## 📱 Testing on Different Devices
-
-### Desktop
-- Chrome, Firefox, Safari, Edge
-- Test all navigation links
-- Verify hover effects
-
-### Mobile
-- iOS Safari
-- Android Chrome
-- Test mobile menu
-- Verify touch interactions
-
-### Tablet
-- iPad Safari
-- Android tablets
-- Test responsive breakpoints
-
-## 🔄 Future Updates
-
-### To Update Content:
-
-1. Edit data files in `src/data/`
-2. Test locally: `npm run dev`
-3. Build: `npm run build`
-4. Deploy:
-```bash
-git add .
-git commit -m "Update content: [description]"
-git push origin main
-```
-
-### To Update Dependencies:
-
-```bash
-# Check for updates
-npm outdated
-
-# Update specific package
-npm update package-name
-
-# Update all packages
-npm update
-
-# Test after updates
-npm run build
-```
-
-## 📊 Monitoring
-
-### Check Website Status:
-- GitHub Actions: https://github.com/thulasi402/thulasireddy-portfolio/actions
-- GitHub Pages: Repository Settings → Pages
-
-### Monitor Performance:
-- Google Search Console (after setup)
-- PageSpeed Insights
-- GTmetrix
-
-## ✅ Launch Checklist
-
-Before announcing the website:
-
-- [ ] All personal information updated
-- [ ] Resume PDF added
-- [ ] All links tested and working
-- [ ] Mobile responsive verified
-- [ ] SEO metadata confirmed
-- [ ] DNS fully propagated
-- [ ] HTTPS enforced
-- [ ] All pages load correctly
-- [ ] Architecture diagrams render
-- [ ] Forms work (contact page)
-- [ ] Performance scores acceptable
-
-## 🎉 You're Live!
-
-Once everything is verified, your portfolio is live at:
-- **https://thulasireddy.com**
-
-Share your portfolio:
-- LinkedIn profile
-- GitHub profile
-- Resume
-- Professional networks
-- Job applications
-
----
-
-**Need Help?**
-- GitHub Pages Docs: https://docs.github.com/en/pages
-- Next.js Static Export: https://nextjs.org/docs/app/guides/static-exports
-- DNS Configuration: Contact your domain registrar
+| Symptom                                            | Likely cause                                                                                  |
+| -------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Cloudflare error 525 or 526                        | Proxy status is Proxied, or the records still point somewhere other than GitHub Pages.          |
+| A parking page, or a redirect to `/lander`         | The registrar's parking record is still in place. Replace it with the records above.           |
+| GitHub's "There isn't a GitHub Pages site here"    | DNS is correct but the custom domain is not saved under **Settings > Pages**.                  |
+| "Enforce HTTPS" is greyed out                      | The certificate is not issued yet. Wait, or remove and re-save the custom domain.              |
+| The Actions run fails at "Install dependencies"    | `package.json` and `package-lock.json` are out of step. Run `npm install` and commit both.     |
+| The Actions run fails at "Build"                   | Run `npm run build` locally; it prints the same error.                                         |
+| The site deploys but looks unchanged               | Hard-refresh the page. Pages are cached for about ten minutes.                                 |

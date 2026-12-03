@@ -1,132 +1,139 @@
 import Link from "next/link";
-import { Github, Linkedin, Mail, ExternalLink } from "lucide-react";
+import { Mail, MapPin } from "lucide-react";
+import LogoMark from "@/components/Logo";
+import { GitHubIcon, LinkedInIcon } from "@/components/ui/BrandIcons";
+import Container from "@/components/ui/Container";
 import { profile } from "@/data/profile";
+import { buildYear, contactNavItem, navigation, site, type NavItem } from "@/data/site";
+
+const byHref = (href: string) => navigation.find((item) => item.href === href);
+
+function pick(hrefs: string[]): NavItem[] {
+  return hrefs.map(byHref).filter((item): item is NavItem => Boolean(item));
+}
+
+const columns: { title: string; items: NavItem[] }[] = [
+  { title: "Profile", items: pick(["/about/", "/experience/", "/expertise/", "/certifications/"]) },
+  { title: "Work", items: pick(["/projects/", "/architecture/", "/products/", "/open-source/"]) },
+];
+
+const socialClass =
+  "grid size-10 place-items-center rounded-xl border border-line bg-white/[0.03] text-fg-muted transition-colors hover:border-accent/50 hover:text-fg dark:text-white";
 
 export default function Footer() {
-  const currentYear = 2026;
-
-  const footerSections = [
-    {
-      title: "Navigation",
-      links: [
-        { href: "/", label: "Home" },
-        { href: "/about", label: "About" },
-        { href: "/experience", label: "Experience" },
-        { href: "/expertise", label: "Expertise" }
-      ]
-    },
-    {
-      title: "Work",
-      links: [
-        { href: "/projects", label: "Projects" },
-        { href: "/architecture", label: "Architecture" },
-        { href: "/products", label: "Products" },
-        { href: "/certifications", label: "Certifications" }
-      ]
-    },
-    {
-      title: "Connect",
-      links: [
-        { href: "/contact", label: "Contact" },
-        { href: profile.github, label: "GitHub", external: true },
-        { href: profile.linkedIn || "#", label: "LinkedIn", external: true }
-      ]
-    }
-  ];
-
   return (
-    <footer className="bg-slate-950 border-t border-slate-800">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
-          {/* Brand Section */}
-          <div className="md:col-span-1">
-            <h3 className="text-xl font-bold bg-gradient-to-r from-blue-400 to-cyan-400 bg-clip-text text-transparent mb-3">
-              Thulasi Reddy
-            </h3>
-            <p className="text-slate-400 text-sm mb-4">
-              DevOps Lead & Cloud Infrastructure Engineer
+    <footer className="border-t border-white/[0.07] bg-surface/50">
+      <Container className="py-14 sm:py-16">
+        <div className="grid gap-12 lg:grid-cols-[1.4fr_2fr]">
+          <div>
+            <Link href="/" className="inline-flex items-center gap-3 rounded-lg" aria-label={`${profile.name}, home`}>
+              <LogoMark />
+              <span className="text-[15px] font-semibold tracking-tight text-fg dark:text-white">{profile.name}</span>
+            </Link>
+            <p className="mt-5 max-w-sm text-sm leading-relaxed text-fg-muted">
+              {profile.role} working on cloud infrastructure, Kubernetes platforms, and infrastructure automation.
             </p>
-            <div className="flex items-center space-x-3">
-              {profile.github && (
+            <p className="mt-4 flex items-center gap-2 text-sm text-fg-subtle">
+              <MapPin className="size-4" aria-hidden="true" />
+              {profile.location}
+            </p>
+            <ul className="mt-6 flex gap-2">
+              <li>
                 <a
                   href={profile.github}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="p-2 text-slate-400 hover:text-blue-400 hover:bg-slate-800/50 rounded-lg transition-all"
-                  aria-label="GitHub"
+                  aria-label="GitHub profile (opens in a new tab)"
+                  className={socialClass}
                 >
-                  <Github size={20} />
+                  <GitHubIcon className="size-[18px]" />
                 </a>
-              )}
-              {profile.linkedIn && (
-                <a
-                  href={profile.linkedIn}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="p-2 text-slate-400 hover:text-blue-400 hover:bg-slate-800/50 rounded-lg transition-all"
-                  aria-label="LinkedIn"
-                >
-                  <Linkedin size={20} />
-                </a>
-              )}
-              {profile.email && (
-                <a
-                  href={`mailto:${profile.email}`}
-                  className="p-2 text-slate-400 hover:text-blue-400 hover:bg-slate-800/50 rounded-lg transition-all"
-                  aria-label="Email"
-                >
-                  <Mail size={20} />
-                </a>
-              )}
-            </div>
+              </li>
+              {profile.linkedIn ? (
+                <li>
+                  <a
+                    href={profile.linkedIn}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="LinkedIn profile (opens in a new tab)"
+                    className={socialClass}
+                  >
+                    <LinkedInIcon className="size-[17px]" />
+                  </a>
+                </li>
+              ) : null}
+              {profile.email ? (
+                <li>
+                  <a href={`mailto:${profile.email}`} aria-label={`Email ${profile.name}`} className={socialClass}>
+                    <Mail className="size-[18px]" aria-hidden="true" />
+                  </a>
+                </li>
+              ) : null}
+            </ul>
           </div>
 
-          {/* Footer Links */}
-          {footerSections.map((section) => (
-            <div key={section.title}>
-              <h4 className="text-sm font-semibold text-slate-200 uppercase tracking-wider mb-4">
-                {section.title}
-              </h4>
-              <ul className="space-y-2">
-                {section.links.map((link) => (
-                  <li key={link.href}>
-                    {link.external ? (
-                      <a
-                        href={link.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-slate-400 hover:text-blue-400 text-sm flex items-center gap-1 transition-colors"
-                      >
-                        {link.label}
-                        <ExternalLink size={12} />
-                      </a>
-                    ) : (
-                      <Link
-                        href={link.href}
-                        className="text-slate-400 hover:text-blue-400 text-sm transition-colors"
-                      >
-                        {link.label}
+          <nav aria-label="Footer" className="grid grid-cols-2 gap-8 sm:grid-cols-3">
+            {columns.map((column) => (
+              <div key={column.title}>
+                <h2 className="font-mono text-xs font-medium uppercase tracking-[0.2em] text-fg-subtle">
+                  {column.title}
+                </h2>
+                <ul className="mt-5 space-y-3">
+                  {column.items.map((item) => (
+                    <li key={item.href}>
+                      <Link href={item.href} className="text-sm text-fg-muted transition-colors hover:text-fg dark:text-white">
+                        {item.label}
                       </Link>
-                    )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+            <div>
+              <h2 className="font-mono text-xs font-medium uppercase tracking-[0.2em] text-fg-subtle">Connect</h2>
+              <ul className="mt-5 space-y-3">
+                <li>
+                  <Link
+                    href={contactNavItem.href}
+                    className="text-sm text-fg-muted transition-colors hover:text-fg dark:text-white"
+                  >
+                    {contactNavItem.label}
+                  </Link>
+                </li>
+                <li>
+                  <a
+                    href={profile.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-sm text-fg-muted transition-colors hover:text-fg dark:text-white"
+                  >
+                    GitHub
+                  </a>
+                </li>
+                {profile.linkedIn ? (
+                  <li>
+                    <a
+                      href={profile.linkedIn}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-sm text-fg-muted transition-colors hover:text-fg dark:text-white"
+                    >
+                      LinkedIn
+                    </a>
                   </li>
-                ))}
+                ) : null}
               </ul>
             </div>
-          ))}
+          </nav>
         </div>
 
-        {/* Bottom Bar */}
-        <div className="pt-8 border-t border-slate-800">
-          <div className="flex flex-col md:flex-row justify-between items-center gap-4">
-            <p className="text-slate-500 text-sm">
-              © {currentYear} Thulasi Reddy. All rights reserved.
-            </p>
-            <p className="text-slate-500 text-sm">
-              Built with Next.js, TypeScript, and Tailwind CSS
-            </p>
-          </div>
+        <div className="mt-14 flex flex-col gap-2 border-t border-white/[0.07] pt-6 text-xs text-fg-subtle sm:flex-row sm:items-center sm:justify-between">
+          <p>
+            © {buildYear} {profile.name}. All rights reserved.
+          </p>
+          <p className="font-mono">{site.url.replace("https://", "")}</p>
         </div>
-      </div>
+      </Container>
     </footer>
   );
 }
